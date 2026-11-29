@@ -258,6 +258,8 @@ public:
     void ApplyLyricsSettings(const LyricSettingData& lyrics_data, bool lyrics_font_changed = false, bool search_box_font_changed = false);
     //应用外观设置
     void ApplyApperanceSettings(const ApperanceSettingData& apperence_data);
+    //根据系统应用的深浅色模式更新深色模式（仅“跟随系统深浅色模式”开启且Win10以上时生效），返回深色模式是否发生了变化
+    bool ApplySystemDarkMode();
     //启用常规设置
     void ApplyGeneralSettings(const GeneralSettingData& general_data, bool auto_run_changed = false, bool auto_run = false);
     //应用播放设置
