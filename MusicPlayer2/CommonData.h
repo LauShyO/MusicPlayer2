@@ -251,6 +251,7 @@ struct ApperanceSettingData
     int gauss_blur_radius{ 60 };                //高斯模糊半径*10
     bool lyric_background{ true };              //歌词界面背景
     bool dark_mode{ false };                    //深色模式
+    bool dark_mode_follow_system{ false };      //深色模式跟随系统（仅Win10以上支持，读取系统应用的深浅色模式）
 
     bool draw_album_high_quality{ false };      //专辑封面图片使用Gdi+高质量绘图
     int ui_refresh_interval{ 100 };             //界面刷新的时间间隔
