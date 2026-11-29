@@ -46,6 +46,8 @@ bool CAppearanceSettingDlg::InitializeControls()
     SetDlgItemTextW(IDC_BTN_ROUND_CORNERS_CHECK, temp.c_str());
     temp = theApp.m_str_table.LoadText(L"TXT_OPT_APC_DARK_MODE");
     SetDlgItemTextW(IDC_DARK_MODE_CHECK, temp.c_str());
+    temp = theApp.m_str_table.LoadText(L"TXT_OPT_APC_DARK_MODE_FOLLOW_SYSTEM");
+    SetDlgItemTextW(IDC_DARK_MODE_FOLLOW_SYSTEM_CHECK, temp.c_str());
     temp = theApp.m_str_table.LoadText(L"TXT_OPT_APC_MAIN_WINDOW_TRANSPARENCY");
     SetDlgItemTextW(IDC_TXT_TRANSPARENT_STATIC, temp.c_str());
     // IDC_TRANSPARENT_SLIDER
@@ -182,6 +184,7 @@ void CAppearanceSettingDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BACKGROUND_GAUSS_BLUR_CHECK, m_background_gauss_blur_chk);
     DDX_Control(pDX, IDC_LYRIC_BACKGROUND_CHECK, m_lyric_background_chk);
     DDX_Control(pDX, IDC_DARK_MODE_CHECK, m_dark_mode_chk);
+    DDX_Control(pDX, IDC_DARK_MODE_FOLLOW_SYSTEM_CHECK, m_dark_mode_follow_system_chk);
     DDX_Control(pDX, IDC_USE_INNER_IMAGE_FIRST_CHECK, m_use_inner_image_first_chk);
     DDX_Control(pDX, IDC_ENABLE_BACKGROUND_CHECK, m_enable_background_chk);
     DDX_Control(pDX, IDC_LOW_FREQ_IN_CENTER_CHECK, m_low_freq_in_center_chk);
@@ -250,6 +253,9 @@ void CAppearanceSettingDlg::SetControlEnable()
 
     EnableDlgCtrl(IDC_REMOVE_TITLE_BAR_TOP_FRAME_CHECK, !m_data.show_window_frame && CWinVersionHelper::IsWindows10OrLater());
     EnableDlgCtrl(IDC_SHOW_TITLE_BAR_BACKGROUND_CHECK, !m_data.show_window_frame);
+
+    //跟随系统深浅色开启时，禁用手动的“深色模式”复选框（深浅色由系统决定）
+    m_dark_mode_chk.EnableWindow(!m_data.dark_mode_follow_system);
 }
 
 void CAppearanceSettingDlg::CalculatePreviewBitmapRect()
@@ -352,6 +358,7 @@ BEGIN_MESSAGE_MAP(CAppearanceSettingDlg, CTabDlg)
     ON_BN_CLICKED(IDC_BACKGROUND_GAUSS_BLUR_CHECK, &CAppearanceSettingDlg::OnBnClickedBackgroundGaussBlurCheck)
     ON_BN_CLICKED(IDC_LYRIC_BACKGROUND_CHECK, &CAppearanceSettingDlg::OnBnClickedLyricBackgroundCheck)
     ON_BN_CLICKED(IDC_DARK_MODE_CHECK, &CAppearanceSettingDlg::OnBnClickedDarkModeCheck)
+    ON_BN_CLICKED(IDC_DARK_MODE_FOLLOW_SYSTEM_CHECK, &CAppearanceSettingDlg::OnBnClickedDarkModeFollowSystemCheck)
     ON_BN_CLICKED(IDC_USE_INNER_IMAGE_FIRST_CHECK, &CAppearanceSettingDlg::OnBnClickedUseInnerImageFirstCheck)
     ON_BN_CLICKED(IDC_ENABLE_BACKGROUND_CHECK, &CAppearanceSettingDlg::OnBnClickedEnableBackgroundCheck)
     ON_BN_CLICKED(IDC_LOW_FREQ_IN_CENTER_CHECK, &CAppearanceSettingDlg::OnBnClickedLowFreqInCenterCheck)
@@ -464,6 +471,9 @@ BOOL CAppearanceSettingDlg::OnInitDialog()
     SetDlgItemText(IDC_GAUSS_BLUR_RADIUS_STATIC, str);
     m_lyric_background_chk.SetCheck(m_data.lyric_background);
     m_dark_mode_chk.SetCheck(m_data.dark_mode);
+    m_dark_mode_follow_system_chk.SetCheck(m_data.dark_mode_follow_system);
+    //跟随系统深浅色仅Win10以上支持，低版本系统禁用此复选框
+    m_dark_mode_follow_system_chk.EnableWindow(CWinVersionHelper::IsWindows10OrLater());
     m_use_inner_image_first_chk.SetCheck(m_data.use_inner_image_first);
     m_low_freq_in_center_chk.SetCheck(m_data.spectrum_low_freq_in_center);
 
@@ -729,6 +739,27 @@ void CAppearanceSettingDlg::OnBnClickedDarkModeCheck()
 {
     // TODO: 在此添加控件通知处理程序代码
     m_data.dark_mode = (m_dark_mode_chk.GetCheck() != 0);
+}
+
+
+void CAppearanceSettingDlg::OnBnClickedDarkModeFollowSystemCheck()
+{
+    // TODO: 在此添加控件通知处理程序代码
+    m_data.dark_mode_follow_system = (m_dark_mode_follow_system_chk.GetCheck() != 0);
+    if (m_data.dark_mode_follow_system)
+    {
+        //开启跟随时，立即按当前系统应用的深浅色模式切换一次
+        CWinVersionHelper::CheckWindows10AppsLightTheme();
+        m_data.dark_mode = !CWinVersionHelper::IsWindows10AppsLightTheme();
+        m_data.background_transparency = m_data.dark_mode ? theApp.m_nc_setting_data.dark_mode_default_transparency : theApp.m_nc_setting_data.light_mode_default_transparency;
+        theApp.m_app_setting_data.background_transparency = m_data.background_transparency;
+        m_dark_mode_chk.SetCheck(m_data.dark_mode);
+        m_back_transparency_slid.SetPos(m_data.background_transparency);
+        CString str;
+        str.Format(_T("%d%%"), m_data.background_transparency);
+        SetDlgItemText(IDC_BACKGROUND_TRANSPARENCY_STATIC, str);
+    }
+    SetControlEnable();
 }
 
 
