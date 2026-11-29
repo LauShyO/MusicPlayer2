@@ -25,6 +25,7 @@ private:
 private:
     ApperanceSettingData m_data;
     UiElement::ToggleSettingGroup* dard_mode_btn{};
+    UiElement::ToggleSettingGroup* dark_mode_follow_system_btn{};
     UiElement::ToggleSettingGroup* show_spectrum_btn{};
     UiElement::ToggleSettingGroup* show_album_cover_btn{};
     UiElement::ToggleSettingGroup* round_corder_btn{};
