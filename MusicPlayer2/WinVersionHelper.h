@@ -24,6 +24,8 @@ public:
 
 	static bool IsWindows10LightTheme();
     static void CheckWindows10LightTheme();
+	static bool IsWindows10AppsLightTheme();		//判断当前Windows应用是否为浅色模式（读取AppsUseLightTheme）
+    static void CheckWindows10AppsLightTheme();
 
 private:
 	CWinVersionHelper();
@@ -42,4 +44,5 @@ private:
 
 	static WinVersion m_version;
     static bool m_windows10_light_theme;
+    static bool m_windows10_apps_light_theme;
 };
