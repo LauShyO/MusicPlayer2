@@ -444,6 +444,7 @@ void CMusicPlayerDlg::SaveConfig()
     ini.WriteInt(L"config", L"gauss_blur_radius", theApp.m_app_setting_data.gauss_blur_radius);
     ini.WriteBool(L"config", L"lyric_background", theApp.m_app_setting_data.lyric_background);
     ini.WriteBool(L"config", L"dark_mode", theApp.m_app_setting_data.dark_mode);
+    ini.WriteBool(L"config", L"dark_mode_follow_system", theApp.m_app_setting_data.dark_mode_follow_system);
     ini.WriteInt(L"config", L"background_transparency", theApp.m_app_setting_data.background_transparency);
     ini.WriteBool(L"config", L"use_out_image", theApp.m_app_setting_data.use_out_image);
     ini.WriteBool(L"config", L"use_inner_image_first", theApp.m_app_setting_data.use_inner_image_first);
@@ -651,6 +652,7 @@ void CMusicPlayerDlg::LoadConfig()
     theApp.m_app_setting_data.gauss_blur_radius = ini.GetInt(L"config", L"gauss_blur_radius", 150);
     theApp.m_app_setting_data.lyric_background = ini.GetBool(L"config", L"lyric_background", false);
     theApp.m_app_setting_data.dark_mode = ini.GetBool(L"config", L"dark_mode", true);
+    theApp.m_app_setting_data.dark_mode_follow_system = ini.GetBool(L"config", L"dark_mode_follow_system", false);
     theApp.m_app_setting_data.background_transparency = ini.GetInt(L"config", L"background_transparency", 40);
     theApp.m_app_setting_data.use_out_image = ini.GetBool(L"config", L"use_out_image", true);
     theApp.m_app_setting_data.use_inner_image_first = ini.GetBool(L"config", L"use_inner_image_first", true);
@@ -2145,6 +2147,8 @@ BOOL CMusicPlayerDlg::OnInitDialog()
 {
     //载入设置
     LoadConfig();
+    //跟随系统深浅色模式：启动时按当前系统应用的深浅色模式定一次深浅色
+    ApplySystemDarkMode();
     LoadUiData();
 
     theApp.InitLyricDownload();
@@ -2703,6 +2707,10 @@ void CMusicPlayerDlg::OnTimer(UINT_PTR nIDEvent)
 
         CWinVersionHelper::CheckWindows10LightTheme();
         m_cortana_lyric.SetDarkMode(!CWinVersionHelper::IsWindows10LightTheme());
+
+        //跟随系统深浅色模式（每秒检查一次系统应用的深浅色模式，变化时切换并保存设置）
+        if (ApplySystemDarkMode())
+            SaveConfig();
 
         //根据当前Win10颜色模式自动切换通知区图标
         if (theApp.m_app_setting_data.notify_icon_auto_adapt)
@@ -5303,6 +5311,8 @@ void CMusicPlayerDlg::OnListenStatistics()
 void CMusicPlayerDlg::OnDarkMode()
 {
     // TODO: 在此添加命令处理程序代码
+        //手动切换深浅色模式时，关闭“跟随系统深浅色模式”（否则手动切换会被下一次跟随检查覆盖）
+    theApp.m_app_setting_data.dark_mode_follow_system = false;
     theApp.m_app_setting_data.dark_mode = !theApp.m_app_setting_data.dark_mode;
     if (theApp.m_app_setting_data.dark_mode)
         theApp.m_app_setting_data.background_transparency = theApp.m_nc_setting_data.dark_mode_default_transparency;
@@ -5312,6 +5322,27 @@ void CMusicPlayerDlg::OnDarkMode()
     auto ui{ GetCurrentUi() };
     if (ui != nullptr)
         ui->UpdateDarkLightModeBtnToolTip();
+}
+
+
+bool CMusicPlayerDlg::ApplySystemDarkMode()
+{
+    //仅在开启“跟随系统深浅色模式”且系统为Win10以上时，根据系统应用的深浅色模式更新深色模式
+    if (!theApp.m_app_setting_data.dark_mode_follow_system || !CWinVersionHelper::IsWindows10OrLater())
+        return false;
+    CWinVersionHelper::CheckWindows10AppsLightTheme();
+    bool dark_mode = !CWinVersionHelper::IsWindows10AppsLightTheme();
+    if (dark_mode == theApp.m_app_setting_data.dark_mode)
+        return false;
+    theApp.m_app_setting_data.dark_mode = dark_mode;
+    if (dark_mode)
+        theApp.m_app_setting_data.background_transparency = theApp.m_nc_setting_data.dark_mode_default_transparency;
+    else
+        theApp.m_app_setting_data.background_transparency = theApp.m_nc_setting_data.light_mode_default_transparency;
+    auto ui{ GetCurrentUi() };
+    if (ui != nullptr)
+        ui->UpdateDarkLightModeBtnToolTip();
+    return true;
 }
 
 
