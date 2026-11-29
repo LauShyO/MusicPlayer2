@@ -358,6 +358,8 @@ BEGIN
     CONTROL         "Use rounded corner style",IDC_BTN_ROUND_CORNERS_CHECK,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,70,180,8
     CONTROL         "Dark mode",IDC_DARK_MODE_CHECK,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,82,126,8
+    CONTROL         "Follow system dark/light mode",IDC_DARK_MODE_FOLLOW_SYSTEM_CHECK,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,82,180,8
     RTEXT           "Main Window Opacity:",IDC_TXT_TRANSPARENT_STATIC,14,93,126,8
     CONTROL         "",IDC_TRANSPARENT_SLIDER,"msctls_trackbar32",TBS_NOTICKS | WS_TABSTOP,150,92,100,12
     LTEXT           "xx%",IDC_TRANSPARENT_STATIC,260,92,70,8
