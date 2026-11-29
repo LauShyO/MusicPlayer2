@@ -34,6 +34,7 @@ CWinVersionHelper::WinVersion::WinVersion()
 ///////////////////////////////////////////////////////////////////////////////
 CWinVersionHelper::WinVersion CWinVersionHelper::m_version;
 bool CWinVersionHelper::m_windows10_light_theme{ false };
+bool CWinVersionHelper::m_windows10_apps_light_theme{ false };
 
 CWinVersionHelper::CWinVersionHelper()
 {
@@ -161,4 +162,28 @@ LONG CWinVersionHelper::GetDWORDRegKeyData(HKEY hKey, const wstring& strValueNam
 	if (lError == ERROR_SUCCESS)
 		dwValueData = dwResult;
 	return lError;
+}
+
+bool CWinVersionHelper::IsWindows10AppsLightTheme()
+{
+	return m_windows10_apps_light_theme;
+}
+
+void CWinVersionHelper::CheckWindows10AppsLightTheme()
+{
+    if (m_version.m_major_version >= 10)
+    {
+        HKEY hKey{};
+        LONG lRes = RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", 0, KEY_READ, &hKey);
+        if (lRes == ERROR_SUCCESS)
+        {
+            DWORD dwThemeData(0);
+            //AppsUseLightTheme为应用的深浅色模式（设置-个性化-颜色-选择模式/自定义中的应用模式）；
+            //与SystemUsesLightTheme（Windows模式/任务栏）不同，跟随应用深浅色应读取此项
+            if (GetDWORDRegKeyData(hKey, L"AppsUseLightTheme", dwThemeData) == ERROR_SUCCESS)
+                m_windows10_apps_light_theme = (dwThemeData != 0);
+            RegCloseKey(hKey);
+        }
+    }
+}
 }
