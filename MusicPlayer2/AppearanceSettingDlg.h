@@ -68,6 +68,7 @@ protected:
     CSliderCtrlEx m_gauss_blur_radius_sld;
     CButton m_lyric_background_chk;
     CButton m_dark_mode_chk;
+    CButton m_dark_mode_follow_system_chk;
     CButton m_use_inner_image_first_chk;
     CButton m_enable_background_chk;
     CButton m_low_freq_in_center_chk;
@@ -127,6 +128,7 @@ public:
     afx_msg void OnBnClickedBackgroundGaussBlurCheck();
     afx_msg void OnBnClickedLyricBackgroundCheck();
     afx_msg void OnBnClickedDarkModeCheck();
+    afx_msg void OnBnClickedDarkModeFollowSystemCheck();
     afx_msg void OnBnClickedUseInnerImageFirstCheck();
     afx_msg void OnBnClickedEnableBackgroundCheck();
     afx_msg void OnBnClickedLowFreqInCenterCheck();
