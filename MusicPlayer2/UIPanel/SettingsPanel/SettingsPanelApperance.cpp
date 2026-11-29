@@ -21,6 +21,22 @@ void CSettingsPanelApperance::Init()
         theApp.m_pMainWnd->SendMessage(WM_COMMAND, ID_DARK_MODE);
     });
 
+        //跟随系统深浅色模式：开关直接绑定设置值；开启时立即按当前系统应用的深浅色模式切换一次，之后由主窗口1秒定时器继续跟随
+    dark_mode_follow_system_btn = m_root_element->FindElement<UiElement::ToggleSettingGroup>("darkModeFollowSystem");
+    dark_mode_follow_system_btn->GetToggleBtn()->BindBool(&theApp.m_app_setting_data.dark_mode_follow_system);
+    dark_mode_follow_system_btn->GetToggleBtn()->SetClickedTrigger([&](UiElement::AbstractToggleButton* sender) {
+        UpdateSettingsData();
+        m_data.dark_mode_follow_system = sender->Checked();
+        if (m_data.dark_mode_follow_system)
+        {
+            CMusicPlayerDlg::GetInstance()->ApplySystemDarkMode();
+            m_data.dark_mode = theApp.m_app_setting_data.dark_mode;
+            m_data.background_transparency = theApp.m_app_setting_data.background_transparency;
+            dard_mode_btn->GetToggleBtn()->SetChecked(m_data.dark_mode);
+        }
+        OnSettingsChanged();
+    });
+
     show_spectrum_btn = m_root_element->FindElement<UiElement::ToggleSettingGroup>("showSpectrum");
     ConnectToggleTrigger(show_spectrum_btn, m_data.show_spectrum);
     show_album_cover_btn = m_root_element->FindElement<UiElement::ToggleSettingGroup>("showAlbumCover");
@@ -75,6 +91,7 @@ void CSettingsPanelApperance::UpdateSettingsData()
 void CSettingsPanelApperance::SettingDataToUi()
 {
     dard_mode_btn->GetToggleBtn()->SetChecked(m_data.dark_mode);
+    dark_mode_follow_system_btn->GetToggleBtn()->SetChecked(m_data.dark_mode_follow_system);
     show_spectrum_btn->GetToggleBtn()->SetChecked(m_data.show_spectrum);
     show_album_cover_btn->GetToggleBtn()->SetChecked(m_data.show_album_cover);
     round_corder_btn->GetToggleBtn()->SetChecked(m_data.button_round_corners);
