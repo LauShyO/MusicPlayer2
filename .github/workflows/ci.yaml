@@ -1,4 +1,4 @@
-# 推送到 master 即触发构建（2026-11-29，验证触发条件）
+# 推送到 master 即触发构建（2026-12-05，验证触发条件）
 name: CI
 # Controls when the action will run.
 # Events list: https://docs.github.com/en/actions/reference/events-that-trigger-workflows
