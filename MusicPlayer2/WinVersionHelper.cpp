@@ -186,4 +186,3 @@ void CWinVersionHelper::CheckWindows10AppsLightTheme()
         }
     }
 }
-}
